@@ -1,0 +1,21 @@
+def multi_pixel_attack(image_tensor, label, pixels=3, popsize=20, maxiter=75):
+    def perturb(x):
+        img = image_tensor.clone()
+        for i in range(pixels):
+            x_pos, y_pos, r, g, b = x[i*5:i*5+5]
+            img[:, int(y_pos), int(x_pos)] = torch.tensor([r, g, b])
+        return img.unsqueeze(0)
+
+    def loss(x):
+        adv_image = perturb(x)
+        output = predict(adv_image)
+        return -output[0, label].item()
+
+    bounds = []
+    h, w = image_tensor.shape[1], image_tensor.shape[2]
+    for _ in range(pixels):
+        bounds += [(0, w-1), (0, h-1)]  # x, y
+        bounds += [(0, 1), (0, 1), (0, 1)]  # r, g, b
+
+    result = differential_evolution(loss, bounds, popsize=popsize, maxiter=maxiter, tol=1e-5)
+    return perturb(result.x).squeeze(0)
