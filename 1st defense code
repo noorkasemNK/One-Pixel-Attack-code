@@ -1,0 +1,7 @@
+import scipy.ndimage
+
+def apply_defense(image_tensor):
+    image_np = image_tensor.permute(1, 2, 0).numpy()  # [H, W, C]
+    smoothed_np = scipy.ndimage.median_filter(image_np, size=(3, 3, 1))
+    smoothed_tensor = torch.tensor(smoothed_np).permute(2, 0, 1).float()
+    return smoothed_tensor
