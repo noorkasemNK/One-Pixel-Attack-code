@@ -1,0 +1,2 @@
+adv_image = multi_pixel_attack(image, label, pixels=3)
+show_images(image, adv_image)
