@@ -1,0 +1,7 @@
+defended_image = apply_defense(adv_image)
+show_images(adv_image, defended_image)
+
+# Predict again after defense
+output = predict(defended_image.unsqueeze(0))
+pred_label = torch.argmax(output, dim=1).item()
+print(f"Prediction after defense: {pred_label}")
